@@ -1,0 +1,60 @@
+;===================================================================
+; Sanctum WDM/KM Driver - INF
+;===================================================================
+
+[Version]
+Signature    = "$WINDOWS NT$"
+Class        = System
+ClassGuid    = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider     = %Provider%
+DriverVer    = 09/13/2025,1.0.0.0
+PnpLockdown  = 1
+CatalogFile  = sanctum_driver.cat
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Mfg% = Models, NT$ARCH$.10.0...16299
+
+[Models.NT$ARCH$.10.0...16299]
+%DeviceDesc% = Sanctum_Install, ROOT\SANCTUM_DRIVER
+
+[DestinationDirs]
+; 13 == %SystemRoot%\System32\drivers
+DriverCopy = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+sanctum_driver.sys = 1
+
+; ---------------- Device Install ----------------
+
+[Sanctum_Install.NT$ARCH$]
+CopyFiles = DriverCopy
+
+[DriverCopy]
+sanctum_driver.sys
+
+; ---------------- Services ----------------
+
+[Sanctum_Install.NT$ARCH$.Services]
+AddService = Sanctum, 0x00000002, Sanctum_Service_Install
+
+[Sanctum_Service_Install]
+DisplayName   = %ServiceDesc%
+ServiceType   = 1            ; SERVICE_KERNEL_DRIVER
+StartType     = 3            ; SERVICE_DEMAND_START
+ErrorControl  = 1            ; SERVICE_ERROR_NORMAL
+ServiceBinary = %13%\sanctum_driver.sys
+
+; (No DefaultInstall section; use pnputil/devcon)
+
+[Strings]
+Provider     = "Your Company / Psiberus"
+Mfg          = "(Standard system devices)"
+DiskName     = "Sanctum Driver Installation Disk"
+DeviceDesc   = "Sanctum Rust WDM Device"
+ServiceDesc  = "Sanctum Rust WDM Service"
